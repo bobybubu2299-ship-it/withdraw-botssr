@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📌 รายการถอนประจำวัน</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<style>
+    body { font-family: 'Prompt', sans-serif; background: #111; margin: 0; padding: 0; color: white; }
+    .top-menu { padding: 15px; text-align: center; }
+    .btn { display: block; margin: 10px auto; padding: 12px; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; text-decoration: none; width: 90%; max-width: 400px; text-align: center; }
+    .btn-green { background: #00ff80; color: black; }
+    .btn-white { background: white; color: black; }
+    .withdraw-list { background: #000; margin: 20px auto; padding: 10px; border-radius: 15px; width: 95%; max-width: 500px; }
+    h2 { text-align: center; margin: 10px 0; font-size: 20px; font-weight: bold; color: #00ff80; }
+    .withdraw-item { border: 1px solid #00ff80; border-radius: 10px; padding: 10px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; background: #111; transition: background-color 0.5s ease; }
+    .highlight { background-color: #264d3b !important; }
+    .bank-logo { width: 40px; height: 40px; border-radius: 50%; object-fit: contain; background: white; padding: 3px; }
+    .info { font-size: 15px; line-height: 1.5; flex: 1; font-weight: 500; }
+    .name-phone { font-size: 16px; font-weight: bold; color: #fff; }
+    .date-time { font-size: 14px; font-weight: bold; color: #ddd; }
+    .bank-name { font-size: 15px; font-weight: bold; color: #00ffcc; }
+    .amount { color: #00ff80; font-weight: bold; font-size: 19px; text-align: right; }
+    .status { font-size: 14px; font-weight: bold; }
+    .pending { color: orange; }
+    .paid { color: #00ff80; }
+    .bounce { animation: bounceAnim 0.5s ease; }
+    @keyframes bounceAnim {
+        0%   { transform: scale(1); }
+        30%  { transform: scale(1.3); }
+        60%  { transform: scale(0.9); }
+        100% { transform: scale(1); }
+    }
+</style>
+</head>
+<body>
+
+<div class="top-menu">
+    <a href="https://lavagtr.electrikora.com/?action=register&refer_code=8g5OC49TRh&prefix=lavagtr" target="_blank" class="btn btn-green">สมัครสมาชิก ที่นี่</a>
+    <a href="https://line.me/R/ti/p/@272cnbsu" target="_blank" class="btn btn-white">ติดต่อแอดมิน</a>
+</div>
+
+<div class="withdraw-list" id="withdrawContainer">
+    <h2>รายการถอนเงินประจำวัน</h2>
+    <div id="withdrawData"></div>
+</div>
+
+<script>
+const firstNames = ["สมชาย", "สมหญิง", "อนันต์", "วิชัย", "กมล", "พนิดา", "สุชาติ", "วราภรณ์", "ธนวัฒน์", "บุษบา", "อาภา", "วรัญญา", "ณัฐวุฒิ", "ชลธิชา", "วิรัช", "ศศิธร"];
+
+const banks = [
+    { 
+        name: "กสิกรไทย", 
+        logo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAA...KASUVORK5CYII=" 
+    },
+    { 
+        name: "ไทยพาณิชย์", 
+        logo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAA...KASUVORK5CYII=" 
+    },
+    { 
+        name: "กรุงไทย", 
+        logo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAA...KASUVORK5CYII=" 
+    },
+    { 
+        name: "กรุงเทพ", 
+        logo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAA...KASUVORK5CYII=" 
+    }
+];
+
+let withdrawList = [];
+
+function generatePhone() {
+    const prefix = ["081", "082", "083", "084", "085", "086", "087", "088", "089"];
+    const first = prefix[Math.floor(Math.random() * prefix.length)];
+    const mid = Math.floor(100 + Math.random() * 900);
+    return `${first}-${mid}-XXXX`;
+}
+
+function generateRandomWithdraw() {
+    const name = firstNames[Math.floor(Math.random() * firstNames.length)];
+    const phone = generatePhone();
+    const bank = banks[Math.floor(Math.random() * banks.length)];
+    const amount = (Math.floor(Math.random() * 90000) + 1000).toLocaleString();
+    const date = new Date().toLocaleString("th-TH", { dateStyle: "short", timeStyle: "medium" });
+    const status = Math.random() > 0.25 ? "pending" : "paid"; // 75% pending
+    return { name, phone, bank: bank.name, logo: bank.logo, amount, date, status, highlight: false, bounce: false };
+}
+
+function renderWithdrawList() {
+    const container = document.getElementById("withdrawData");
+    container.innerHTML = "";
+    withdrawList.forEach((item) => {
+        container.innerHTML += `
+            <div class="withdraw-item ${item.highlight ? 'highlight' : ''}">
+                <img src="${item.logo}" class="bank-logo">
+                <div class="info">
+                    <div class="name-phone">${item.name} (${item.phone})</div>
+                    <div class="date-time">${item.date}</div>
+                    <div class="bank-name">${item.bank}</div>
+                </div>
+                <div>
+                    <div class="amount">${item.amount} ฿</div>
+                    <div class="status ${item.status === "pending" ? "pending" : "paid"} ${item.bounce ? 'bounce' : ''}">
+                        ${item.status === "pending" ? "กำลังโอน..." : "✔ โอนแล้ว"}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function randomStatusChange() {
+    const pendingIndexes = withdrawList
+        .map((item, index) => item.status === "pending" ? index : null)
+        .filter(index => index !== null);
+    if (pendingIndexes.length > 0) {
+        const randomIndex = pendingIndexes[Math.floor(Math.random() * pendingIndexes.length)];
+        withdrawList[randomIndex].status = "paid";
+        withdrawList[randomIndex].highlight = true;
+        withdrawList[randomIndex].bounce = true;
+        renderWithdrawList();
+        setTimeout(() => {
+            withdrawList[randomIndex].highlight = false;
+            withdrawList[randomIndex].bounce = false;
+            renderWithdrawList();
+        }, 1000);
+    }
+}
+
+function addNewWithdraw() {
+    const newItem = generateRandomWithdraw();
+    newItem.highlight = true;
+    withdrawList.unshift(newItem);
+    if (withdrawList.length > 6) withdrawList.pop();
+    renderWithdrawList();
+    setTimeout(() => {
+        newItem.highlight = false;
+        renderWithdrawList();
+    }, 1000);
+}
+
+// สร้างข้อมูลเริ่มต้น
+for (let i = 0; i < 6; i++) {
+    withdrawList.push(generateRandomWithdraw());
+}
+renderWithdrawList();
+setInterval(randomStatusChange, 1500);
+setInterval(addNewWithdraw, 4000);
+</script>
+
+</body>
+</html>
